@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  eol-vulnerable:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eol-vulnerable-system
+    hostname: vulnerable-eol
+    ports:
+      - "8080:80"      # HTTP
+      - "8443:443"     # HTTPS (Heartbleed)
+      - "2222:22"      # SSH
+      - "2121:21"      # FTP
+    networks:
+      - vulnerable-network
+    restart: unless-stopped
+    environment:
+      - ENVIRONMENT=testing
+      - EOL_WARNING=true
+    labels:
+      - "security.status=end-of-life"
+      - "security.risk=critical"
+      - "vendor.support=none"
+      - "patches.available=none"
+    # Security restrictions (ironic but safer for testing)
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+
+networks:
+  vulnerable-network:
+    driver: bridge
+    internal: false  # Set to true for complete isolation
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+

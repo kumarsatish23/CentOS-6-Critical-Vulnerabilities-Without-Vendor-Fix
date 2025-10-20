@@ -1,0 +1,12 @@
+README.md
+LICENSE
+.git
+.gitignore
+.dockerignore
+docker-compose.yml
+Makefile
+*.log
+.DS_Store
+.vscode
+.idea
+
